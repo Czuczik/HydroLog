@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pl" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>HydroLog</title>
+  <meta name="description" content="Licznik wypitej wody i suplementacji (Witamina D, Magnez)">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
+      --danger-text: #e11d48;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    html.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-muted: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --danger-bg: rgba(225, 29, 72, 0.14);
+      --danger-border: rgba(244, 63, 94, 0.35);
+      --danger-text: #fb7185;
+      --nav-bg: rgba(15, 23, 42, 0.94);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      transition: background 0.25s, color 0.25s;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 86px 14px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 4px 12px rgba(14,165,233,0.3);
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand p { margin: 0; font-size: 12px; color: var(--text-muted); }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Bilans Card with dynamic fill */
+    .bilans-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .bilans-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+      z-index: 0;
+    }
+    .bilans-content {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .bilans-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .bilans-label { font-size: 13px; font-weight: 700; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bilans-badge {
+      font-size: 12px; font-weight: 800;
+      background: rgba(0,0,0,0.32);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .bilans-value { font-size: 42px; font-weight: 900; line-height: 1.05; letter-spacing: -1px; }
+    .bilans-value span { font-size: 18px; font-weight: 600; opacity: 0.9; margin-left: 4px; }
+    .bilans-status { font-size: 13px; font-weight: 600; margin-top: 8px; opacity: 0.95; }
+
+    /* Water Add Buttons */
+    .water-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .water-btn {
+      border: none;
+      border-radius: 20px;
+      padding: 24px 12px;
+      background: linear-gradient(145deg, #0ea5e9, #0284c7);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+      transition: transform 0.12s;
+    }
+    .water-btn.large {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .water-btn:active { transform: scale(0.95); }
+    .water-btn .emoji { font-size: 30px; line-height: 1; }
+    .water-btn .amount { font-size: 22px; font-weight: 800; }
+    .water-btn .sub { font-size: 12px; opacity: 0.88; font-weight: 600; }
+
+    /* Subtract Buttons */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .sub-btn {
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .sub-btn:active { transform: scale(0.95); }
+    .sub-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Supplements */
+    .supp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .supp-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      transition: all 0.2s;
+    }
+    .supp-btn:active { transform: scale(0.96); }
+    .supp-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .supp-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+      background: var(--bg);
+    }
+    .supp-name {
+      font-size: 14px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .supp-check {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; flex-shrink: 0;
+      color: transparent;
+    }
+    .supp-btn.active-d { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+    .supp-btn.active-d .supp-check { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .supp-btn.active-mg { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.14); }
+    .supp-btn.active-mg .supp-check { background: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+
+    /* Undo & Reminder Banner */
+    .undo-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .undo-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .reminder-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .reminder-card h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .reminder-card p { margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted); }
+
+    /* History Screen */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .seg-group {
+      display: flex; background: var(--bg); padding: 3px; border-radius: 10px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+    /* Pure HTML/CSS Bar Chart */
+    .chart-wrap {
+      position: relative;
+      height: 180px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding-top: 22px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .goal-line {
+      position: absolute;
+      left: 0; right: 0;
+      border-top: 1.5px dashed #10b981;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .goal-tag {
+      position: absolute; right: 0; top: -18px;
+      font-size: 10px; font-weight: 800; color: #10b981;
+      background: var(--card); padding: 1px 5px; border-radius: 6px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+    .bar {
+      width: 100%;
+      max-width: 28px;
+      border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      min-height: 4px;
+      transition: height 0.35s ease;
+    }
+    .bar.goal { background: linear-gradient(180deg, #34d399, #059669); }
+    .bar.empty { background: var(--border); opacity: 0.45; }
+    .chart-labels {
+      display: flex; gap: 6px; margin-top: 8px;
+    }
+    .lbl-col {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .lbl-day { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .dots { display: flex; gap: 2px; }
+    .dot {
+      width: 14px; height: 14px; border-radius: 4px;
+      font-size: 8px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      background: var(--bg); color: var(--text-muted); opacity: 0.35;
+    }
+    .dot.d-on { background: #f59e0b; color: #fff; opacity: 1; }
+    .dot.mg-on { background: #8b5cf6; color: #fff; opacity: 1; }
+    .chart-detail {
+      margin-top: 10px; font-size: 12px; color: var(--text-muted); text-align: center;
+      font-weight: 600; min-height: 18px;
+    }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .stat-box {
+      background: var(--bg); border-radius: 12px; padding: 10px 6px; text-align: center;
+    }
+    .stat-val { font-size: 16px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .data-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-sec {
+      padding: 11px 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .btn-danger {
+      grid-column: span 2;
+      padding: 10px; border-radius: 12px; border: 1px solid var(--danger-border);
+      background: var(--danger-bg); color: var(--danger-text);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr;
+      padding: 8px 14px 12px 14px;
+      gap: 10px;
+      z-index: 20;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 8px; border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { background: rgba(14, 165, 233, 0.14); color: var(--primary); }
+    .nav-btn span.ico { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 380px; background: var(--card);
+      border-radius: 22px; padding: 20px; border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .modal h2 { margin: 0 0 14px 0; font-size: 18px; font-weight: 800; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .field select, .field input[type="time"] {
+      width: 100%; padding: 10px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 14px; font-weight: 600;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: var(--bg); border-radius: 12px; margin-bottom: 12px;
+      font-size: 14px; font-weight: 700;
+    }
+    .modal-footer { display: flex; gap: 8px; margin-top: 14px; }
+    .btn-primary {
+      flex: 1; padding: 11px; border-radius: 12px; border: none;
+      background: var(--primary); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 14px;
+      font-size: 13px; font-weight: 700; display: none; align-items: center; gap: 10px;
+      z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .toast.show { display: flex; }
+    .toast button {
+      border: none; background: #0ea5e9; color: #fff;
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>HydroLog</h1>
+          <p id="date-display"></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-open-reminders" aria-label="Przypomnienia" title="Przypomnienia">🔔</button>
+        <button class="icon-btn" id="btn-theme" aria-label="Zmień motyw" title="Zmień motyw">🌙</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: TODAY -->
+    <main id="screen-today">
+      <section class="bilans-card">
+        <div class="bilans-fill" id="bilans-fill"></div>
+        <div class="bilans-content">
+          <div class="bilans-top">
+            <span class="bilans-label">Dzisiejszy bilans</span>
+            <span class="bilans-badge" id="goal-pct">0% celu</span>
+          </div>
+          <div class="bilans-value"><span id="water-total" style="font-size:42px;font-weight:900;margin:0;">0</span><span>/ 2000 ml</span></div>
+          <div class="bilans-status" id="bilans-status">Czas zacząć się nawadniać!</div>
+        </div>
+      </section>
+
+      <section class="water-grid">
+        <button class="water-btn" id="btn-add-250">
+          <span class="emoji">🥛</span>
+          <span class="amount">+ 250 ml</span>
+          <span class="sub">Szklanka wody</span>
+        </button>
+        <button class="water-btn large" id="btn-add-500">
+          <span class="emoji">🧴</span>
+          <span class="amount">+ 500 ml</span>
+          <span class="sub">Butelka wody</span>
+        </button>
+      </section>
+
+      <section class="sub-grid">
+        <button class="sub-btn" id="btn-sub-250">− 250 ml</button>
+        <button class="sub-btn" id="btn-sub-500">− 500 ml</button>
+      </section>
+
+      <section class="supp-grid">
+        <button class="supp-btn" id="btn-vit-d">
+          <div class="supp-left">
+            <div class="supp-icon">☀️</div>
+            <span class="supp-name">Wit. D</span>
+          </div>
+          <div class="supp-check" id="check-d">✓</div>
+        </button>
+        <button class="supp-btn" id="btn-mg">
+          <div class="supp-left">
+            <div class="supp-icon">⚡</div>
+            <span class="supp-name">Magnez</span>
+          </div>
+          <div class="supp-check" id="check-mg">✓</div>
+        </button>
+      </section>
+
+      <button class="undo-btn" id="btn-undo" disabled>↩ Cofnij ostatnie</button>
+
+      <section class="reminder-card" id="card-reminder">
+        <div>
+          <h3>🔔 Przypomnienia o wodzie</h3>
+          <p id="reminder-summary">Wyłączone — dotknij, aby ustawić</p>
+        </div>
+        <span style="font-size:18px;color:var(--text-muted);">›</span>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: HISTORY -->
+    <main id="screen-history" class="hidden">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Historia nawodnienia</h2>
+          <div class="seg-group">
+            <button class="seg-btn active" id="btn-range-7">7 dni</button>
+            <button class="seg-btn" id="btn-range-14">14 dni</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap"></div>
+        <div class="chart-labels" id="chart-labels"></div>
+        <div class="chart-detail" id="chart-detail">Dotknij słupek, aby zobaczyć szczegóły dnia</div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-avg">0 ml</div>
+            <div class="stat-lbl">Średnia/dzień</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-d">0</div>
+            <div class="stat-lbl">Dni z Wit. D</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-mg">0</div>
+            <div class="stat-lbl">Dni z Mg</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header" style="margin-bottom:10px;">
+          <h2 class="card-title">Lokalny plik danych (JSON)</h2>
+        </div>
+        <div class="data-actions">
+          <button class="btn-sec" id="btn-export">⬇ Eksportuj JSON</button>
+          <label class="btn-sec" style="display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            ⬆ Importuj JSON
+            <input type="file" id="input-import" accept=".json,application/json" style="display:none;">
+          </label>
+          <button class="btn-danger" id="btn-clear">🗑 Wyczyść historię</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-today">
+      <span class="ico">💧</span>
+      <span>Dziś</span>
+    </button>
+    <button class="nav-btn" id="nav-history">
+      <span class="ico">📊</span>
+      <span>Historia</span>
+    </button>
+  </nav>
+
+  <!-- Reminder Modal -->
+  <div class="modal-backdrop" id="modal-reminders">
+    <div class="modal">
+      <h2>Przypomnienia o wodzie</h2>
+      <div class="toggle-row">
+        <span>Włącz przypomnienia</span>
+        <input type="checkbox" id="rem-enabled" style="width:20px;height:20px;">
+      </div>
+      <div class="field">
+        <label for="rem-interval">Przypominaj co</label>
+        <select id="rem-interval">
+          <option value="30">30 minut</option>
+          <option value="45">45 minut</option>
+          <option value="60" selected>60 minut (1 godz.)</option>
+          <option value="90">90 minut</option>
+          <option value="120">120 minut (2 godz.)</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="rem-start">Od godziny</label>
+          <input type="time" id="rem-start" value="08:00">
+        </div>
+        <div class="field">
+          <label for="rem-end">Do godziny</label>
+          <input type="time" id="rem-end" value="21:00">
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span>Dźwięk powiadomienia</span>
+        <input type="checkbox" id="rem-sound" checked style="width:20px;height:20px;">
+      </div>
+      <button class="btn-sec" id="btn-test-rem" style="width:100%;">🔔 Testuj przypomnienie</button>
+      <div class="modal-footer">
+        <button class="btn-sec" id="btn-close-rem" style="flex:1;">Anuluj</button>
+        <button class="btn-primary" id="btn-save-rem">Zapisz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast">
+    <span id="toast-text">Czas napić się wody!</span>
+    <button id="toast-add-btn">+250 ml</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const DAILY_GOAL = 2000;
+      const STORAGE_KEY = 'hydrolog_data_v1';
+      const THEME_KEY = 'hydrolog_theme_v1';
+      const REM_KEY = 'hydrolog_reminders_v1';
+
+      let chartRange = 7;
+      let lastActions = [];
+      let reminderTimer = null;
+
+      function getDateKey(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function safeReadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      let db = safeReadJSON(STORAGE_KEY, {});
+      let remSettings = safeReadJSON(REM_KEY, {
+        enabled: false,
+        interval: 60,
+        start: '08:00',
+        end: '21:00',
+        sound: true
+      });
+
+      function ensureDay(key) {
+        if (!db[key]) {
+          db[key] = { water: 0, vitD: false, magnez: false };
+        }
+        return db[key];
+      }
+
+      // Theme
+      function applyTheme(mode) {
+        const html = document.documentElement;
+        const btn = document.getElementById('btn-theme');
+        if (mode === 'dark') {
+          html.classList.add('dark');
+          html.classList.remove('light');
+          btn.textContent = '☀️';
+        } else {
+          html.classList.add('light');
+          html.classList.remove('dark');
+          btn.textContent = '🌙';
+        }
+        try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+      }
+
+      const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } })();
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      // Date display
+      function renderDate() {
+        const now = new Date();
+        const txt = now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+        document.getElementById('date-display').textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+      }
+      renderDate();
+
+      // Today Screen Render
+      function renderToday() {
+        const today = ensureDay(getDateKey());
+        const water = Math.max(0, Number(today.water) || 0);
+        const pct = Math.round((water / DAILY_GOAL) * 100);
+        const clampedPct = Math.min(100, pct);
+
+        document.getElementById('water-total').textContent = water;
+        document.getElementById('goal-pct').textContent = `${pct}% celu`;
+
+        const fill = document.getElementById('bilans-fill');
+        const statusEl = document.getElementById('bilans-status');
+        fill.style.width = `${clampedPct}%`;
+
+        if (pct < 40) {
+          fill.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+          fill.style.boxShadow = 'none';
+          statusEl.textContent = water === 0 ? 'Czas zacząć się nawadniać!' : 'Dobry start, pij dalej!';
+        } else if (pct < 80) {
+          fill.style.background = 'linear-gradient(90deg, #f59e0b, #eab308)';
+          fill.style.boxShadow = 'none';
+          statusEl.textContent = 'Świetnie Ci idzie, tak trzymaj!';
+        } else if (pct < 100) {
+          fill.style.background = 'linear-gradient(90deg, #0ea5e9, #06b6d4)';
+          fill.style.boxShadow = 'none';
+          statusEl.textContent = 'Już prawie osiągnąłeś dzienny cel!';
+        } else {
+          fill.style.background = 'linear-gradient(90deg, #10b981, #22c55e)';
+          fill.style.boxShadow = '0 0 24px rgba(34, 197, 94, 0.45)';
+          statusEl.textContent = 'Cel osiągnięty! Świetna robota!';
+        }
+
+        document.getElementById('btn-sub-250').disabled = water <= 0;
+        document.getElementById('btn-sub-500').disabled = water <= 0;
+
+        document.getElementById('btn-vit-d').classList.toggle('active-d', !!today.vitD);
+        document.getElementById('btn-mg').classList.toggle('active-mg', !!today.magnez);
+
+        document.getElementById('btn-undo').disabled = lastActions.length === 0;
+
+        const sumEl = document.getElementById('reminder-summary');
+        if (remSettings.enabled) {
+          sumEl.textContent = `Co ${remSettings.interval} min (${remSettings.start}–${remSettings.end})`;
+        } else {
+          sumEl.textContent = 'Wyłączone — dotknij, aby ustawić';
+        }
+      }
+
+      function addWater(amount) {
+        const key = getDateKey();
+        const today = ensureDay(key);
+        const prev = today.water;
+        today.water = Math.max(0, prev + amount);
+        const delta = today.water - prev;
+        if (delta !== 0) {
+          lastActions.push({ type: 'water', key, delta });
+        }
+        safeWriteJSON(STORAGE_KEY, db);
+        renderToday();
+        renderHistory();
+      }
+
+      document.getElementById('btn-add-250').addEventListener('click', () => addWater(250));
+      document.getElementById('btn-add-500').addEventListener('click', () => addWater(500));
+      document.getElementById('btn-sub-250').addEventListener('click', () => addWater(-250));
+      document.getElementById('btn-sub-500').addEventListener('click', () => addWater(-500));
+
+      document.getElementById('btn-vit-d').addEventListener('click', () => {
+        const key = getDateKey();
+        const today = ensureDay(key);
+        today.vitD = !today.vitD;
+        lastActions.push({ type: 'vitD', key });
+        safeWriteJSON(STORAGE_KEY, db);
+        renderToday();
+        renderHistory();
+      });
+
+      document.getElementById('btn-mg').addEventListener('click', () => {
+        const key = getDateKey();
+        const today = ensureDay(key);
+        today.magnez = !today.magnez;
+        lastActions.push({ type: 'magnez', key });
+        safeWriteJSON(STORAGE_KEY, db);
+        renderToday();
+        renderHistory();
+      });
+
+      document.getElementById('btn-undo').addEventListener('click', () => {
+        const last = lastActions.pop();
+        if (!last) return;
+        const day = ensureDay(last.key);
+        if (last.type === 'water') {
+          day.water = Math.max(0, day.water - last.delta);
+        } else if (last.type === 'vitD') {
+          day.vitD = !day.vitD;
+        } else if (last.type === 'magnez') {
+          day.magnez = !day.magnez;
+        }
+        safeWriteJSON(STORAGE_KEY, db);
+        renderToday();
+        renderHistory();
+      });
+
+      // History Screen Render
+      function renderHistory() {
+        const wrap = document.getElementById('chart-wrap');
+        const labels = document.getElementById('chart-labels');
+        const detail = document.getElementById('chart-detail');
+        wrap.innerHTML = '';
+        labels.innerHTML = '';
+
+        const days = [];
+        const today = new Date();
+        let maxWater = DAILY_GOAL;
+
+        for (let i = chartRange - 1; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = getDateKey(d);
+          const rec = db[key] || { water: 0, vitD: false, magnez: false };
+          if (rec.water > maxWater) maxWater = rec.water;
+          days.push({
+            key,
+            label: `${d.getDate()}.${d.getMonth() + 1}`,
+            fullDate: d.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' }),
+            water: rec.water || 0,
+            vitD: !!rec.vitD,
+            magnez: !!rec.magnez
+          });
+        }
+
+        const chartHeight = 148;
+        const goalLineBottom = Math.round((DAILY_GOAL / maxWater) * chartHeight) + 4;
+        const goalLine = document.createElement('div');
+        goalLine.className = 'goal-line';
+        goalLine.style.bottom = `${goalLineBottom}px`;
+        const goalTag = document.createElement('span');
+        goalTag.className = 'goal-tag';
+        goalTag.textContent = 'Cel 2L';
+        goalLine.appendChild(goalTag);
+        wrap.appendChild(goalLine);
+
+        let totalWater = 0, dDays = 0, mgDays = 0;
+
+        days.forEach(item => {
+          totalWater += item.water;
+          if (item.vitD) dDays++;
+          if (item.magnez) mgDays++;
+
+          const col = document.createElement('div');
+          col.className = 'bar-col';
+          const bar = document.createElement('div');
+          const h = item.water > 0 ? Math.max(8, Math.round((item.water / maxWater) * chartHeight)) : 4;
+          bar.className = 'bar' + (item.water >= DAILY_GOAL ? ' goal' : '') + (item.water === 0 ? ' empty' : '');
+          bar.style.height = `${h}px`;
+          col.appendChild(bar);
+          col.addEventListener('click', () => {
+            const supps = [];
+            if (item.vitD) supps.push('Wit. D');
+            if (item.magnez) supps.push('Magnez');
+            detail.textContent = `${item.fullDate}: ${item.water} ml` + (supps.length ? ` • ${supps.join(', ')}` : '');
+          });
+          wrap.appendChild(col);
+
+          const lblCol = document.createElement('div');
+          lblCol.className = 'lbl-col';
+          const lblDay = document.createElement('span');
+          lblDay.className = 'lbl-day';
+          lblDay.textContent = item.label;
+          const dots = document.createElement('div');
+          dots.className = 'dots';
+          const dDot = document.createElement('span');
+          dDot.className = 'dot' + (item.vitD ? ' d-on' : '');
+          dDot.textContent = 'D';
+          const mgDot = document.createElement('span');
+          mgDot.className = 'dot' + (item.magnez ? ' mg-on' : '');
+          mgDot.textContent = 'M';
+          dots.appendChild(dDot);
+          dots.appendChild(mgDot);
+          lblCol.appendChild(lblDay);
+          lblCol.appendChild(dots);
+          labels.appendChild(lblCol);
+        });
+
+        document.getElementById('stat-avg').textContent = `${Math.round(totalWater / chartRange)} ml`;
+        document.getElementById('stat-d').textContent = dDays;
+        document.getElementById('stat-mg').textContent = mgDays;
+      }
+
+      document.getElementById('btn-range-7').addEventListener('click', () => {
+        chartRange = 7;
+        document.getElementById('btn-range-7').classList.add('active');
+        document.getElementById('btn-range-14').classList.remove('active');
+        renderHistory();
+      });
+
+      document.getElementById('btn-range-14').addEventListener('click', () => {
+        chartRange = 14;
+        document.getElementById('btn-range-14').classList.add('active');
+        document.getElementById('btn-range-7').classList.remove('active');
+        renderHistory();
+      });
+
+      // Navigation
+      const screenToday = document.getElementById('screen-today');
+      const screenHistory = document.getElementById('screen-history');
+      const navToday = document.getElementById('nav-today');
+      const navHistory = document.getElementById('nav-history');
+
+      navToday.addEventListener('click', () => {
+        screenToday.classList.remove('hidden');
+        screenHistory.classList.add('hidden');
+        navToday.classList.add('active');
+        navHistory.classList.remove('active');
+        renderToday();
+      });
+
+      navHistory.addEventListener('click', () => {
+        screenHistory.classList.remove('hidden');
+        screenToday.classList.add('hidden');
+        navHistory.classList.add('active');
+        navToday.classList.remove('active');
+        renderHistory();
+      });
+
+      // Export / Import / Clear
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hydrolog-historia-${getDateKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('input-import').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && typeof parsed === 'object') {
+              db = parsed;
+              safeWriteJSON(STORAGE_KEY, db);
+              renderToday();
+              renderHistory();
+              alert('Dane zostały zaimportowane.');
+            }
+          } catch (err) {
+            alert('Nieprawidłowy plik JSON.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        if (confirm('Czy na pewno chcesz usunąć całą zapisaną historię?')) {
+          db = {};
+          lastActions = [];
+          safeWriteJSON(STORAGE_KEY, db);
+          renderToday();
+          renderHistory();
+        }
+      });
+
+      // Reminders Modal & Sound
+      const modal = document.getElementById('modal-reminders');
+      function openModal() {
+        document.getElementById('rem-enabled').checked = !!remSettings.enabled;
+        document.getElementById('rem-interval').value = String(remSettings.interval);
+        document.getElementById('rem-start').value = remSettings.start;
+        document.getElementById('rem-end').value = remSettings.end;
+        document.getElementById('rem-sound').checked = !!remSettings.sound;
+        modal.classList.add('open');
+      }
+      document.getElementById('btn-open-reminders').addEventListener('click', openModal);
+      document.getElementById('card-reminder').addEventListener('click', openModal);
+      document.getElementById('btn-close-rem').addEventListener('click', () => modal.classList.remove('open'));
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } catch (e) {}
+      }
+
+      let toastTimeout = null;
+      function triggerReminder() {
+        if (remSettings.sound) playChime();
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 8000);
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('HydroLog', { body: 'Czas napić się wody!' });
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('toast-add-btn').addEventListener('click', () => {
+        addWater(250);
+        document.getElementById('toast').classList.remove('show');
+      });
+
+      document.getElementById('btn-test-rem').addEventListener('click', triggerReminder);
+
+      function startReminderLoop() {
+        if (reminderTimer) clearInterval(reminderTimer);
+        if (!remSettings.enabled) return;
+        reminderTimer = setInterval(() => {
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          if (hhmm >= remSettings.start && hhmm <= remSettings.end) {
+            triggerReminder();
+          }
+        }, remSettings.interval * 60 * 1000);
+      }
+
+      document.getElementById('btn-save-rem').addEventListener('click', () => {
+        remSettings = {
+          enabled: document.getElementById('rem-enabled').checked,
+          interval: Number(document.getElementById('rem-interval').value) || 60,
+          start: document.getElementById('rem-start').value || '08:00',
+          end: document.getElementById('rem-end').value || '21:00',
+          sound: document.getElementById('rem-sound').checked
+        };
+        safeWriteJSON(REM_KEY, remSettings);
+        if (remSettings.enabled && 'Notification' in window && Notification.permission === 'default') {
+          try { Notification.requestPermission(); } catch (e) {}
+        }
+        startReminderLoop();
+        renderToday();
+        modal.classList.remove('open');
+      });
+
+      // Init
+      renderToday();
+      renderHistory();
+      startReminderLoop();
+    });
+
+    // Service Worker registration for PWA installation
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
