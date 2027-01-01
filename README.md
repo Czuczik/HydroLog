@@ -11,6 +11,13 @@ Pobierz najnowszą stabilną wersję aplikacji v2.0 bezpośrednio na swój telef
 
 ---
 
+## 📦 Wersje (Releases)
+
+- **v2.0 (Najnowsza / Latest)**: Wprowadza własny cel wody, dynamiczne interwały, widżety 2x1 i 1x2 z animacją kliknięcia, własny dźwięk nalewania wody oraz optymalizację dla ekranów o mniejszej wysokości (np. Galaxy S25).
+- **v1.0**: Pierwsza stabilna wersja aplikacji.
+
+---
+
 ## 🚀 Główne Funkcje (Wersja 2.0)
 
 - 💧 **Śledzenie nawodnienia**: Szybkie dodawanie wody (250 ml, 500 ml lub własna pojemność) oraz odejmowanie/cofanie operacji.
