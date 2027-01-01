@@ -1,6 +1,13 @@
-# 💧 HydroLog
+# 💧 HydroLog v2.0
 
 **HydroLog** to nowoczesna aplikacja na system Android służąca do monitorowania dziennego spożycia wody oraz suplementacji (witamina D i magnez), stworzona w technologii **Kotlin** i **Jetpack Compose**.
+
+---
+
+## 📥 Pobierz aplikację (APK)
+
+Pobierz najnowszą stabilną wersję aplikacji v2.0 bezpośrednio na swój telefon:
+👉 **[Pobierz HydroLog_2.0.apk](https://github.com/Czuczik/HydroLog/raw/main/HydroLog_2.0.apk)**
 
 ---
 
@@ -9,7 +16,7 @@
 - 💧 **Śledzenie nawodnienia**: Szybkie dodawanie wody (250 ml, 500 ml lub własna pojemność) oraz odejmowanie/cofanie operacji.
 - 🎯 **Konfigurowalny cel dzienny**: Możliwość precyzyjnego ustawienia docelowej ilości wody do wypicia (np. 2000 ml, 2500 ml itp.).
 - ⏱️ **Inteligentne przypomnienia**: 
-  - Wybór interwałóu: **60 min, 90 min, 120 min, 180 min** lub **własny interwał** w minutach.
+  - Wybór interwałów: **60 min, 90 min, 120 min, 180 min** lub **własny interwał** w minutach.
   - **Tryb dynamiczny**: automatyczne wyliczanie interwału na podstawie aktywnego okna czasowego (Od–Do), celu oraz wielkości porcji wody.
   - Wybór dźwięku: **własny odgłos nalewania wody** (`water_pouring.mp3`) lub standardowy dźwięk systemowy.
   - Opcja powiadamiania przy wygaszonym ekranie.
@@ -28,13 +35,6 @@
 - **Baza danych**: Room (SQLite)
 - **Zadania w tle**: WorkManager & AlarmManager
 - **Widżety**: Android AppWidgetProvider & RemoteViews
-
----
-
-## 📥 Pobieranie i Instalacja
-
-Najnowszą wersję aplikacji (`app-debug.apk`) można pobrać bezpośrednio z projektu lub skompilować lokalnie za pomocą Gradle:
-`app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
