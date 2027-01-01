@@ -4,10 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
 import android.widget.RemoteViews
+import com.example.hydrolog.R
 import com.example.hydrolog.data.AppDatabase
 import com.example.hydrolog.data.DailyLogEntity
 import com.example.hydrolog.data.ReminderSettings
@@ -16,6 +15,7 @@ import com.example.hydrolog.widget.HydroLogVerticalWidgetProvider
 import com.example.hydrolog.widget.HydroLogWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -74,34 +74,49 @@ class ReminderReceiver : BroadcastReceiver() {
                         }
                         val pct = ((newWater.toFloat() / dailyGoal) * 100).toInt().coerceAtMost(100)
 
-                        // Flash click feedback (green color)
+                        // 1. Flash click feedback (green color + checkmark)
                         val appWidgetManager = android.appwidget.AppWidgetManager.getInstance(context)
 
                         val cn2x1 = android.content.ComponentName(context, HydroLogWidgetProvider::class.java)
-                        val ids2x1 = appWidgetManager.getAppWidgetIds(cn2x1)
-                        for (id in ids2x1) {
-                            val views = RemoteViews(context.packageName, com.example.hydrolog.R.layout.widget_drops_2x1)
-                            views.setInt(com.example.hydrolog.R.id.btn_add_250, "setBackgroundColor", Color.parseColor("#22C55E"))
-                            views.setTextViewText(com.example.hydrolog.R.id.widget_text_pct, "$pct%")
-                            views.setTextViewText(com.example.hydrolog.R.id.widget_text_ml, "$newWater / $dailyGoal ml")
+                        for (id in appWidgetManager.getAppWidgetIds(cn2x1)) {
+                            val views = RemoteViews(context.packageName, R.layout.widget_drops_2x1)
+                            views.setInt(R.id.btn_add_250, "setBackgroundColor", Color.parseColor("#22C55E"))
+                            views.setTextViewText(R.id.text_btn_250, "✓ +250")
+                            views.setTextViewText(R.id.widget_text_pct, "$pct%")
+                            views.setTextViewText(R.id.widget_text_ml, "$newWater / $dailyGoal ml")
                             appWidgetManager.updateAppWidget(id, views)
                         }
 
                         val cn1x2 = android.content.ComponentName(context, HydroLogVerticalWidgetProvider::class.java)
-                        val ids1x2 = appWidgetManager.getAppWidgetIds(cn1x2)
-                        for (id in ids1x2) {
-                            val views = RemoteViews(context.packageName, com.example.hydrolog.R.layout.widget_drops_1x2)
-                            views.setInt(com.example.hydrolog.R.id.btn_add_250_v, "setBackgroundColor", Color.parseColor("#22C55E"))
-                            views.setTextViewText(com.example.hydrolog.R.id.widget_text_pct_v, "$pct%")
-                            views.setTextViewText(com.example.hydrolog.R.id.widget_text_ml_v, "$newWater/$dailyGoal")
+                        for (id in appWidgetManager.getAppWidgetIds(cn1x2)) {
+                            val views = RemoteViews(context.packageName, R.layout.widget_drops_1x2)
+                            views.setInt(R.id.btn_add_250_v, "setBackgroundColor", Color.parseColor("#22C55E"))
+                            views.setTextViewText(R.id.text_btn_250_v, "✓ +250")
+                            views.setTextViewText(R.id.widget_text_pct_v, "$pct%")
+                            views.setTextViewText(R.id.widget_text_ml_v, "$newWater/$dailyGoal")
                             appWidgetManager.updateAppWidget(id, views)
                         }
 
-                        // Reset button color after 600ms
-                        Handler(Looper.getMainLooper()).postDelayed({
-                            HydroLogWidgetProvider.updateAll(context)
-                            HydroLogVerticalWidgetProvider.updateAll(context)
-                        }, 600)
+                        // 2. Wait 500ms
+                        delay(500)
+
+                        // 3. Reset background resource and normal text explicitly
+                        for (id in appWidgetManager.getAppWidgetIds(cn2x1)) {
+                            val views = RemoteViews(context.packageName, R.layout.widget_drops_2x1)
+                            views.setInt(R.id.btn_add_250, "setBackgroundResource", R.drawable.widget_button_bg)
+                            views.setTextViewText(R.id.text_btn_250, "💧 +250")
+                            views.setTextViewText(R.id.widget_text_pct, "$pct%")
+                            views.setTextViewText(R.id.widget_text_ml, "$newWater / $dailyGoal ml")
+                            appWidgetManager.updateAppWidget(id, views)
+                        }
+                        for (id in appWidgetManager.getAppWidgetIds(cn1x2)) {
+                            val views = RemoteViews(context.packageName, R.layout.widget_drops_1x2)
+                            views.setInt(R.id.btn_add_250_v, "setBackgroundResource", R.drawable.widget_button_bg)
+                            views.setTextViewText(R.id.text_btn_250_v, "💧 +250")
+                            views.setTextViewText(R.id.widget_text_pct_v, "$pct%")
+                            views.setTextViewText(R.id.widget_text_ml_v, "$newWater/$dailyGoal")
+                            appWidgetManager.updateAppWidget(id, views)
+                        }
                     } finally {
                         pendingResult.finish()
                     }

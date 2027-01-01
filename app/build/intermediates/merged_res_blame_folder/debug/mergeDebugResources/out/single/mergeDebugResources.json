@@ -8,10 +8,6 @@
         "source": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-main-65:\\layout\\widget_drops_2x1.xml"
     },
     {
-        "merged": "com.example.hydrolog.app-debug-63:/drawable_widget_stat_bg.xml.flat",
-        "source": "com.example.hydrolog.app-main-65:/drawable/widget_stat_bg.xml"
-    },
-    {
         "merged": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-debug-63:\\layout_widget_drops_1x2.xml.flat",
         "source": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-main-65:\\layout\\widget_drops_1x2.xml"
     },
@@ -46,6 +42,10 @@
     {
         "merged": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-debug-63:\\layout_widget_bottle.xml.flat",
         "source": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-main-65:\\layout\\widget_bottle.xml"
+    },
+    {
+        "merged": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-debug-63:\\drawable_widget_stat_bg.xml.flat",
+        "source": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-main-65:\\drawable\\widget_stat_bg.xml"
     },
     {
         "merged": "C:\\Users\\mkot7\\.gradle\\daemon\\8.13\\com.example.hydrolog.app-debug-63:\\mipmap-anydpi-v26_ic_launcher.xml.flat",

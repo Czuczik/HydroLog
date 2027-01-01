@@ -13,6 +13,8 @@ drawable widget_button_bg
 drawable widget_stat_bg
 id btn_add_250
 id btn_add_250_v
+id text_btn_250
+id text_btn_250_v
 id widget_content_layout
 id widget_percentage_box
 id widget_percentage_box_v
