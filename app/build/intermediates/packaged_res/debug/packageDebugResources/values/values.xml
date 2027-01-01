@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#0f172a</color>
+    <color name="bg_light">#f1f5f9</color>
+    <color name="card_dark">#1e293b</color>
+    <color name="card_light">#ffffff</color>
+    <color name="primary_dark">#0284c7</color>
+    <color name="primary_light">#0ea5e9</color>
+    <string name="app_name">HydroLog</string>
+    <style name="Theme.HydroLog" parent="android:Theme.Material.NoActionBar">
+    </style>
+</resources>

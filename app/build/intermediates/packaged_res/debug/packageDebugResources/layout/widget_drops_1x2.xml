@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="6dp"
+    android:id="@+id/widget_root_1x2">
+
+    <!-- Button: +250 ml -->
+    <LinearLayout
+        android:id="@+id/btn_add_250_v"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_button_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="2dp"
+        android:layout_marginBottom="2dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="💧 +250"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Box: Percentage of water -->
+    <LinearLayout
+        android:id="@+id/widget_percentage_box_v"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_stat_bg"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="2dp"
+        android:layout_marginTop="2dp">
+
+        <TextView
+            android:id="@+id/widget_text_pct_v"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0%"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_text_ml_v"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0/2L"
+            android:textColor="#94A3B8"
+            android:textSize="8sp" />
+    </LinearLayout>
+
+</LinearLayout>

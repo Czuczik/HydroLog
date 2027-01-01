@@ -1,0 +1,36 @@
+R_DEF: Internal format may change without notice
+local
+color bg_dark
+color bg_light
+color card_dark
+color card_light
+color primary_dark
+color primary_light
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+drawable widget_bg
+drawable widget_button_bg
+drawable widget_stat_bg
+id btn_add_250
+id btn_add_250_v
+id widget_content_layout
+id widget_percentage_box
+id widget_percentage_box_v
+id widget_root
+id widget_root_1x2
+id widget_text_ml
+id widget_text_ml_v
+id widget_text_pct
+id widget_text_pct_v
+id widget_water_image
+layout widget_bottle
+layout widget_drops_1x2
+layout widget_drops_2x1
+layout widget_initial_layout
+mipmap ic_launcher
+mipmap ic_launcher_round
+raw water_pouring
+string app_name
+style Theme.HydroLog
+xml hydrolog_vertical_widget_info
+xml hydrolog_widget_info
